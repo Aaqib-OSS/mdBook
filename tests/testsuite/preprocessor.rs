@@ -250,12 +250,12 @@ fn extension_compatibility() {
     let mut test = BookTest::from_dir("preprocessor/extension_compatibility");
     // Run it once with the preprocessor disabled so that we can verify
     // that the built book is identical with the preprocessor enabled.
-    test.run("build", |cmd| {
+    test.run("build --dest-dir book.orig", |cmd| {
         cmd.expect_stdout(str![[""]]).expect_stderr(str![[r#"
  INFO Book building has started
  WARN The command `./my-preprocessor` for preprocessor `my-preprocessor` was not found, but is marked as optional.
  INFO Running the html backend
- INFO HTML book written to `[ROOT]/book/html`
+ INFO HTML book written to `[ROOT]/book.orig/html`
  WARN The command `./my-preprocessor` for preprocessor `my-preprocessor` was not found, but is marked as optional.
  INFO Running the my-renderer backend
  INFO Invoking the "my-renderer" renderer
@@ -265,7 +265,6 @@ fn extension_compatibility() {
     });
     let orig_dir = test.dir.join("book.orig");
     let pre_dir = test.dir.join("book");
-    std::fs::rename(&pre_dir, &orig_dir).unwrap();
 
     // **CAUTION** DO NOT modify this value unless this is a major-semver change.
     let book_output = serde_json::json!({
